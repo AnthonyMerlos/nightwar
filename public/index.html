@@ -1151,7 +1151,9 @@ function updateEffects(dt) {
 // ---- RENDER ----
 function render() {
   if (!gameActive) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const isDay = MAP_CONFIG[currentMapId] && MAP_CONFIG[currentMapId].isDay;
+  ctx.fillStyle = isDay ? '#87ceeb' : '#000'; // sky blue for day, black for night
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   if (player) {
     camX = player.x - canvas.width/2;
@@ -1198,12 +1200,12 @@ function render() {
     ctx.restore();
   }
 
-  // Darkness (night maps only)
+  ctx.restore(); // end world-space transform
+
+  // Overlays drawn in SCREEN SPACE (no cam offset)
   const isDay = MAP_CONFIG[currentMapId] && MAP_CONFIG[currentMapId].isDay;
   if (!isDay) drawDarkness();
-  else drawDaySky(); // slight ambient overlay for day
-
-  ctx.restore();
+  else drawDaySky();
 
   drawMinimap();
 }
@@ -1447,21 +1449,16 @@ function drawDarkness() {
     }
   }
 
-  ctx.save(); ctx.translate(camX, camY);
   ctx.drawImage(darkCanvas, 0, 0);
-  ctx.restore();
 }
 
 function drawDaySky() {
-  // Day maps: slight warm ambient, no real darkness
-  ctx.save(); ctx.translate(camX, camY);
-  // Subtle vignette for depth
+  // Day maps: subtle vignette only, no darkness
   const vg = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, Math.max(canvas.width, canvas.height)*0.7);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(0,0,0,0.25)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.22)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.restore();
 }
 
 // ---- MINIMAP — always shows all players ----
